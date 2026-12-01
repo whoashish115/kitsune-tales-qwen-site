@@ -37,7 +37,7 @@ function ThemeToggle() {
       onClick={toggle}
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       title={theme === "dark" ? "Light theme" : "Dark theme"}
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink-2 hover:border-accent hover:text-accent"
+      className="btn-fx grid h-9 w-9 shrink-0 place-items-center rounded-md border border-line text-ink-2 hover:border-accent hover:text-accent"
     >
       <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
         {theme === "dark" ? (
@@ -55,6 +55,30 @@ function ThemeToggle() {
 
 export function Nav() {
   const [active, setActive] = useState<string>("");
+  const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    // Pointer position inside a .btn-fx element, for its fade-in tint.
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest?.(".btn-fx") as HTMLElement | null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => document.removeEventListener("pointermove", onMove);
+  }, []);
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      const hero = document.getElementById("top");
+      setPastHero(!!hero && hero.getBoundingClientRect().bottom < 64);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     const els = SECTIONS.map(([id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
@@ -69,34 +93,38 @@ export function Nav() {
   }, []);
   const L = D.project.links;
   return (
-    <header className="sticky z-40 border-b border-line bg-paper/85 backdrop-blur" style={{ top: "env(safe-area-inset-top, 0px)" }}>
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6">
+    <header
+      className={`sticky z-40 border-b transition-colors duration-300 ${scrolled ? "border-line bg-nav/95 backdrop-blur" : "border-line/60 bg-nav/70 backdrop-blur"}`}
+      style={{ top: "env(safe-area-inset-top, 0px)" }}
+    >
+      <div className="mx-auto flex h-16 max-w-[82rem] items-center gap-2 border-x border-line px-5 sm:gap-3 sm:px-8">
         <a href="#top" className="flex shrink-0 items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-          <img src="logo.png" alt="" width={36} height={36} className="h-9 w-9" />
-          <span className="font-display text-lg font-bold sm:text-xl">Kitsune Tales</span>
-          <span className="hidden text-sm text-muted md:inline">狐の物語</span>
+          <span className="text-[1.05rem] font-semibold tracking-tight text-ink">Kitsune Tales</span>
+          <span className="i18n-ja hidden font-serif text-sm text-ink-2 md:inline" lang="ja">狐の物語</span>
         </a>
         <nav aria-label="Sections" className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
-          <ul className="flex gap-0.5 whitespace-nowrap text-[0.95rem]">
+          <ul className="flex gap-0.5 whitespace-nowrap text-sm">
             {SECTIONS.map(([id, en, ja]) => (
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className={`rounded-md px-3 py-1.5 transition-colors ${active === id ? "bg-accent-soft text-accent" : "text-ink-2 hover:text-ink"}`}
+                  className={`btn-fx rounded-md px-3 py-1.5 transition-colors ${active === id ? "bg-accent-soft text-accent" : "text-ink-2 hover:text-ink"}`}
                 >
                   <T en={en} ja={ja} mix="ja" />
                 </a>
               </li>
             ))}
             <li>
-              <a href="/slides/" className="rounded-md px-3 py-1.5 text-ink-2 transition-colors hover:text-ink">
+              <a href="/slides/" className="btn-fx rounded-md px-3 py-1.5 text-ink-2 transition-colors hover:text-ink">
                 <T en="Slides" ja="スライド" mix="ja" />
               </a>
             </li>
           </ul>
         </nav>
-        <div className="hidden items-center gap-4 text-sm text-ink-2 lg:flex">
+        <div
+          aria-hidden={!pastHero}
+          className={`hidden items-center gap-4 text-sm text-ink-2 transition-opacity duration-300 lg:flex ${pastHero ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        >
           <a href={L.github} target="_blank" rel="noreferrer" className="hover:text-accent">
             GitHub
           </a>

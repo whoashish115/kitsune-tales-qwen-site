@@ -1,52 +1,72 @@
 @import "tailwindcss";
 
-/* Kitsune Tales. A plain research page: cool slate-grey surfaces and ink, one blue-violet accent (kikyō, the bellflower)
-   for links and focus. Chart series colors are a separate categorical set (--s1..--s6), fixed per system and shared with
-   kitsune.figures. */
+/* Kitsune Tales. Quiet green-grey surfaces and ink; a dark emerald header band and footer with a fine dotted dither;
+   one emerald accent for links and focus; gold used sparingly (the primary button, badges, small marks). Chart series
+   colors (--s1..--s6, --q1..--q3) are the categorical set of kitsune.figures, so the curves match the static figures. */
 :root {
   color-scheme: light;
-  --paper: #f8fafc; /* page plane, cool slate grey */
+  --paper: #f6faf8; /* page plane, green-tinted white */
   --surface: #ffffff; /* raised panels */
-  --wash: #f1f5f9; /* code blocks, quiet fills */
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --accent: #5048c8; /* kikyō blue-violet, links and focus only */
-  --accent-soft: #eef2f7; /* neutral blue-grey highlight */
-  --good: #0d7f3a;
-  --bad: #c0392b;
-  --s1: #2a78d6; /* released Kitsune model */
-  --s2: #eb6834; /* base model */
-  --s3: #1baf7a; /* other Kitsune variant */
-  --s4: #eda100; /* Qwen3.5-4B, r = 16 ablation */
-  --s5: #e87ba4; /* Qwen3.5-9B, r = 64 ablation */
-  --s6: #008300; /* teacher */
-  --q1: #9ec5f4; /* sequential: data-scaling runs */
-  --q2: #5598e7;
-  --q3: #1c5cab;
+  --wash: #ebf4f0; /* code blocks, quiet fills */
+  --ink: #0c1f1a;
+  --ink-2: #2e4841;
+  --muted: #577069;
+  --line: #d6e5df;
+  --accent: #0b7a62; /* emerald: links, focus, primary button */
+  --accent-soft: #e1f2eb;
+  --gold: #e8b10b; /* fills and marks only, never text on light */
+  --gold-soft: #fdf4cf;
+  --gold-ink: #7a5600;
+  --good: #109e70; /* emerald: refused, improved */
+  --bad: #b7791f; /* dark gold: carried out */
+  --s1: #109e70; /* released Kitsune model */
+  --s2: #d99400; /* base model */
+  --s3: #2a78d6; /* other Kitsune variant */
+  --s4: #e0709c; /* Qwen3.5-4B, r = 16 ablation */
+  --s5: #6250d6; /* Qwen3.5-9B, r = 64 ablation */
+  --s6: #eb6834; /* teacher */
+  --q1: #6abf9b; /* sequential: data-scaling runs */
+  --q2: #23926a;
+  --q3: #0b5e45;
+  /* The header band, the hero and the footer are dark in both themes. */
+  --nav-bg: #e2ebe6;
+  --night: #05140f;
+  --night-2: #0a211a;
+  --night-ink: #eaf5f0;
+  --night-ink-2: #a3bfb6;
+  --night-line: #1a372e;
+  --mint: #3dd6a8;
+  --dot-a: #2fbf94;
+  --dot-b: #f2c94c;
 }
 :root[data-theme="dark"] {
-  --paper: #020617;
-  --surface: #0f172a;
-  --wash: #1e293b;
-  --ink: #f1f5f9;
-  --ink-2: #cbd5e1;
-  --muted: #94a3b8;
-  --line: #1e293b;
-  --accent: #a6a2ff;
-  --accent-soft: #1e293b;
-  --good: #3ccf7a;
-  --bad: #ff7b6b;
-  --s1: #3987e5;
-  --s2: #d95926;
-  --s3: #199e70;
-  --s4: #c98500;
-  --s5: #d55181;
-  --s6: #3f9f3f;
-  --q1: #1f4f8f;
-  --q2: #3987e5;
-  --q3: #9cc3f5;
+  --paper: #06120f;
+  --surface: #0b1c18;
+  --wash: #122822;
+  --ink: #e7f3ee;
+  --ink-2: #b6cec6;
+  --muted: #809b93;
+  --line: #1b332c;
+  --accent: #3dd6a8;
+  --accent-soft: #10291f;
+  --gold: #f2c94c;
+  --gold-soft: #2e2a12;
+  --gold-ink: #f2c94c;
+  --good: #34b88a;
+  --bad: #e0a90a;
+  --s1: #199e70;
+  --s2: #c98500;
+  --s3: #3987e5;
+  --s4: #d55181;
+  --s5: #9085e9;
+  --s6: #d95926;
+  --q1: #1d5c47;
+  --q2: #2fa57a;
+  --q3: #8fdcbc;
+  --nav-bg: #0b1c18;
+  --night: #030d0a;
+  --night-2: #08190f;
+  --night-line: #15302a;
   color-scheme: dark;
 }
 
@@ -60,10 +80,23 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
   --color-good: var(--good);
   --color-bad: var(--bad);
-  --font-display: var(--font-mincho), "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
-  --font-sans: var(--font-gothic), "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-ink: var(--night-ink);
+  --color-night-ink-2: var(--night-ink-2);
+  --color-night-line: var(--night-line);
+  --color-mint: var(--mint);
+  --color-nav: var(--nav-bg);
+  /* Headings and body: Inter for Latin, Zen Kaku Gothic for Japanese. The Mincho serif is kept for Japanese accents
+     and the story samples (font-serif). */
+  --font-display: var(--font-inter), var(--font-gothic), "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-gothic), "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-serif: var(--font-mincho), "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 
@@ -89,11 +122,16 @@ body {
   font-size: 1rem;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
 }
 h1,
 h2,
 h3 {
   text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+::selection {
+  background: color-mix(in srgb, var(--gold) 45%, transparent);
 }
 .num {
   font-family: var(--font-mono);
@@ -107,6 +145,17 @@ h3 {
   outline-offset: 2px;
   border-radius: 3px;
 }
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 3px;
+}
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -116,17 +165,6 @@ h3 {
 .tategaki {
   writing-mode: vertical-rl;
   text-orientation: mixed;
-}
-
-/* Figures: one image per theme, both in the HTML; the inactive one is hidden. */
-.fig-dark {
-  display: none;
-}
-:root[data-theme="dark"] .fig-light {
-  display: none;
-}
-:root[data-theme="dark"] .fig-dark {
-  display: block;
 }
 
 /* Language modes (components/i18n.tsx). English is the default; "mix" sets the Japanese alongside the English.
@@ -155,6 +193,9 @@ html[data-lang="mix"] div.i18n-ja.mx-sub {
   border-left: 2px solid var(--line);
   font-size: 0.88em;
 }
+html[data-lang="mix"] .i18n-ja.font-serif {
+  display: revert;
+}
 html[data-lang="ja"] body {
   line-height: 1.85;
 }
@@ -163,15 +204,169 @@ svg text.i18n-ja {
   display: inline;
 }
 
-/* Hero: seigaiha waves as a repeating SVG, faded toward the content. */
-.seigaiha {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1'%3E%3Cpath d='M0 30a30 30 0 0 1 60 0M6 30a24 24 0 0 1 48 0M12 30a18 18 0 0 1 36 0M18 30a12 12 0 0 1 24 0M-30 15a30 30 0 0 1 60 0M-24 15a24 24 0 0 1 48 0M-18 15a18 18 0 0 1 36 0M-12 15a12 12 0 0 1 24 0M30 15a30 30 0 0 1 60 0M36 15a24 24 0 0 1 48 0M42 15a18 18 0 0 1 36 0M48 15a12 12 0 0 1 24 0'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 60px 30px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 85% at 78% 45%, #000 15%, transparent 72%);
-  mask-image: radial-gradient(ellipse 70% 85% at 78% 45%, #000 15%, transparent 72%);
-  opacity: 0.1;
+/* Dark gradient planes: the hero's night sky and the bands after it. */
+.bg-hero-sky {
+  background:
+    radial-gradient(38% 48% at 86% 16%, rgba(242, 201, 76, 0.3), transparent 70%),
+    radial-gradient(50% 60% at 74% 62%, rgba(16, 158, 112, 0.1), transparent 75%),
+    linear-gradient(170deg, #f7f6f0 0%, #f2f4ef 50%, #f3eee1 100%);
 }
-:root[data-theme="dark"] .seigaiha {
-  filter: invert(1);
-  opacity: 0.12;
+:root[data-theme="dark"] .bg-hero-sky {
+  background:
+    radial-gradient(38% 48% at 86% 16%, rgba(242, 201, 76, 0.14), transparent 70%),
+    radial-gradient(50% 60% at 74% 62%, rgba(31, 132, 101, 0.3), transparent 75%),
+    linear-gradient(170deg, #0a1a15 0%, #0b1f19 50%, #08150f 100%);
+}
+.bg-night-band {
+  background:
+    radial-gradient(60% 120% at 12% 0%, rgba(61, 214, 168, 0.12), transparent 70%),
+    radial-gradient(50% 120% at 92% 100%, rgba(242, 201, 76, 0.08), transparent 70%),
+    linear-gradient(180deg, #082019 0%, #04110d 100%);
+}
+
+/* Cards: on hover a light sweep across the face (emerald to gold, like foil) and gold corner brackets, as on an
+   illuminated page. No lift, no shadow. */
+.card-fx {
+  position: relative;
+  isolation: isolate;
+  transition: border-color 0.25s ease;
+}
+.card-fx::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in srgb, var(--gold) 14%, transparent) 45%,
+    color-mix(in srgb, var(--mint) 12%, transparent) 55%,
+    transparent 70%
+  );
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  opacity: 0;
+  transition:
+    background-position 1s ease,
+    opacity 0.3s ease;
+}
+.card-fx::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  --c: var(--gold);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 12px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1.5px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 12px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1.5px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 12px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1.5px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 12px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1.5px 12px no-repeat;
+  opacity: 0;
+  transform: scale(1.015);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.card-fx:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.card-fx:hover::before {
+  opacity: 1;
+  background-position: -30% 0;
+}
+.card-fx:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Key-result tiles in the dark band: a soft fox-fire glow under the pointer. */
+.tile-fx {
+  transition: background-color 0.3s ease;
+}
+.tile-fx:hover {
+  background: radial-gradient(80% 90% at 30% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+}
+
+/* English story samples open with a drop cap, as in a printed book. */
+.dropcap::first-letter {
+  float: left;
+  margin: 0.1em 0.12em 0 0;
+  font-family: var(--font-serif);
+  font-size: 3.3em;
+  line-height: 0.8;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Buttons, tabs and menu items: a soft emerald-to-gold tint fades in from the pointer, and the border follows. */
+.btn-fx {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+.btn-fx::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    140% 160% at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    color-mix(in srgb, var(--gold) 12%, transparent) 45%,
+    transparent 80%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.btn-fx:hover::before,
+.btn-fx:focus-visible::before {
+  opacity: 1;
+}
+.btn-fx:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+/* Menus fade and drift in. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menu-fade {
+  animation: menu-in 0.18s ease-out;
+}
+
+/* Charts: no focus box after a mouse click; keyboard focus keeps the emerald ring. */
+.recharts-wrapper:focus,
+.recharts-wrapper svg:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* A gold highlighter stroke under a key number. */
+.hl {
+  box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--gold) 45%, transparent);
+}
+:root[data-theme="dark"] .hl {
+  box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--gold) 28%, transparent);
 }

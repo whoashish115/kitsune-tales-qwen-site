@@ -78,12 +78,12 @@ export function LangMenu() {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm text-ink-2 hover:border-accent hover:text-accent"
+        className="btn-fx flex h-9 items-center gap-1.5 rounded-md border border-line bg-surface/70 px-3 text-sm text-ink-2 hover:border-accent hover:text-accent"
       >
         {current[2]}
       </button>
       {open && (
-        <ul role="listbox" aria-label="Language" className="absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-lg border border-line bg-surface py-1 text-sm shadow-lg">
+        <ul role="listbox" aria-label="Language" className="menu-fade absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-sm border border-line bg-surface py-1 text-sm shadow-lg">
           {OPTIONS.map(([id, name]) => (
             <li key={id}>
               <button
@@ -91,7 +91,7 @@ export function LangMenu() {
                 role="option"
                 aria-selected={lang === id}
                 onClick={() => pick(id)}
-                className={`flex w-full items-center justify-between px-3 py-2 text-left hover:bg-wash ${lang === id ? "text-accent" : "text-ink-2"}`}
+                className={`btn-fx flex w-full items-center justify-between px-3 py-2 text-left ${lang === id ? "text-accent" : "text-ink-2"}`}
               >
                 {name}
                 <span className="text-xs text-muted">{id === "mix" ? "EN + 日本語" : ""}</span>

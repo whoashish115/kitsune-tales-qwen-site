@@ -153,7 +153,7 @@ function Chart({
     <div ref={ref} className="relative min-w-0">
       <div className="mb-1 flex items-baseline justify-between gap-2">
         <span className="num text-xs text-ink">{metric.en}</span>
-        <span className="text-xs text-muted">{metric.ja}</span>
+        <span className="i18n-ja text-xs text-muted" lang="ja">{metric.ja}</span>
       </div>
       <svg width={width} height={H} role="img" aria-label={`${metric.en} by ${xKey}`} className="block max-w-full overflow-visible">
         {yt.map((t) => (
@@ -257,7 +257,7 @@ export function TrainingPanels() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-        <div role="tablist" aria-label="Run group" className="inline-flex rounded-lg border border-line bg-surface p-1">
+        <div role="tablist" aria-label="Run group" className="inline-flex rounded-sm border border-line bg-surface p-1">
           {(
             [
               ["sft", "SFT runs", "SFT 実行"],
@@ -272,7 +272,7 @@ export function TrainingPanels() {
                 setGroup(id);
                 setHoverX(null);
               }}
-              className={`rounded-md px-3 py-1 ${group === id ? "bg-ink text-paper" : "text-ink-2 hover:text-ink"}`}
+              className={`btn-fx rounded-md px-3 py-1 ${group === id ? "bg-accent text-paper" : "text-ink-2 hover:text-ink"}`}
             >
               <T en={`${en} (${RUNS[id].length})`} ja={`${ja}（${RUNS[id].length}）`} mix="side" />
             </button>
@@ -298,7 +298,7 @@ export function TrainingPanels() {
             type="button"
             aria-pressed={!hidden[r.id]}
             onClick={() => setHidden((h) => ({ ...h, [r.id]: !h[r.id] }))}
-            className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${hidden[r.id] ? "border-line text-muted line-through" : "border-line text-ink-2 hover:border-accent"}`}
+            className={`btn-fx flex items-center gap-2 rounded-md border px-3 py-1 text-xs ${hidden[r.id] ? "border-line text-muted line-through" : "border-line text-ink-2 hover:border-accent"}`}
           >
             <svg aria-hidden width="16" height="4">
               <line x1="0" x2="16" y1="2" y2="2" stroke={r.color} strokeWidth="2.5" strokeDasharray={r.dash} />

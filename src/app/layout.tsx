@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Shippori_Mincho_B1, Zen_Kaku_Gothic_New } from "next/font/google";
+import { Inter, JetBrains_Mono, Shippori_Mincho_B1, Zen_Kaku_Gothic_New } from "next/font/google";
 import "./globals.css";
 
 const mincho = Shippori_Mincho_B1({ weight: ["500", "700", "800"], subsets: ["latin"], variable: "--font-mincho", display: "swap" });
 const gothic = Zen_Kaku_Gothic_New({ weight: ["400", "500", "700"], subsets: ["latin"], variable: "--font-gothic", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const mono = JetBrains_Mono({ weight: ["400", "600"], subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 const SITE = "https://kitsune-tales-qwen.vercel.app";
@@ -43,13 +44,13 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     locale: "en_US",
     alternateLocale: ["ja_JP"],
-    images: [{ url: "/figures/judge_preference.png", width: 1647, height: 1023, alt: "LLM judge net preference with 95% confidence intervals, full outputs and equal-length openings" }],
+    images: [{ url: "/figures/headline.png", width: 1967, height: 663, alt: "Base model against the released Kitsune models on length, format and disallowed requests" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Kitsune Tales: fantasy light-novel LLMs in Japanese and English",
     description: DESCRIPTION,
-    images: ["/figures/judge_preference.png"],
+    images: ["/figures/headline.png"],
   },
   robots: { index: true, follow: true },
 };
@@ -62,7 +63,7 @@ const bootScript = `try{var r=document.documentElement;r.setAttribute("data-them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-lang="en" data-theme="light" className={`${mincho.variable} ${gothic.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-lang="en" data-theme="light" className={`${inter.variable} ${mincho.variable} ${gothic.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
