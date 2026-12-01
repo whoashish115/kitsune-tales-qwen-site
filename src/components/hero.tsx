@@ -36,6 +36,7 @@ export function Hero() {
   return (
     <>
       <section id="top" className="relative -mt-16 overflow-hidden bg-hero-sky pt-16">
+        <div aria-hidden className="seigaiha pointer-events-none absolute inset-0" />
         <div aria-hidden className="absolute inset-0" style={{ "--dot-a": "var(--accent)", "--dot-b": "var(--gold)" } as React.CSSProperties}>
           <Dots kind="hero" className="absolute inset-0 h-full w-full opacity-25" />
           <div className="absolute inset-0 bg-[radial-gradient(55%_90%_at_25%_50%,var(--paper)_30%,transparent_80%)]" />
@@ -79,10 +80,13 @@ export function Hero() {
               ))}
             </ul>
           </div>
-          <div className="relative mx-auto grid w-full max-w-md place-items-center">
+          <div className="relative mx-auto flex w-full max-w-md items-center justify-center gap-6">
             <div aria-hidden className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--gold)_22%,transparent),color-mix(in_srgb,var(--accent)_10%,transparent)_55%,transparent)]" />
             {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
             <img src="logo.png" alt="Kitsune Tales logo: an emerald fox" width={512} height={512} className="relative w-56 drop-shadow-[0_18px_30px_rgba(11,122,98,0.22)] sm:w-72" />
+            <div aria-hidden lang="ja" className="tategaki relative hidden font-serif text-5xl font-bold leading-relaxed text-ink/80 sm:block">
+              狐火の<span className="text-accent">物語</span>
+            </div>
           </div>
         </div>
         <dl aria-label="Key results" className="relative mx-auto grid max-w-[82rem] grid-cols-2 border-x border-t border-line lg:grid-cols-4">
