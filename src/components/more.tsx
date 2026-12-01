@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { ChartFigure, ComputeChart } from "./charts";
+import { type ReactNode, useEffect, useState } from "react";
 import { D, type Lang, LANGS, usd } from "@/lib/data";
 import { T, TB } from "./i18n";
+import { Icon } from "./icons";
 import { Card, Ext, Pill, Section, Sub } from "./ui";
 
 const L = D.project.links;
@@ -10,8 +12,11 @@ const L = D.project.links;
 /* ================================================================== 5. samples */
 
 export function Samples() {
-  const [lang, setLang] = useState<Lang>("ja");
+  const [lang, setLang] = useState<Lang>("en");
   const [i, setI] = useState(0);
+  useEffect(() => {
+    if (document.documentElement.getAttribute("data-lang") === "ja") setLang("ja");
+  }, []);
   const list = D.samples[lang === "ja" ? "jp" : "en"] as {
     prompt_id: string;
     genres: string[];
@@ -48,7 +53,7 @@ export function Samples() {
       }
     >
       <div className="flex flex-wrap items-center gap-3">
-        <div role="tablist" aria-label="Model language" className="inline-flex rounded-lg border border-line bg-surface p-1 text-sm">
+        <div role="tablist" aria-label="Model language" className="inline-flex rounded-md border border-line bg-surface p-1 text-sm">
           {LANGS.map((l) => (
             <button
               key={l.id}
@@ -58,7 +63,7 @@ export function Samples() {
                 setLang(l.id);
                 setI(0);
               }}
-              className={`rounded-md px-3 py-1 ${lang === l.id ? "bg-ink text-paper" : "text-ink-2 hover:text-ink"}`}
+              className={`btn-fx rounded-md px-3.5 py-1 ${lang === l.id ? "bg-accent text-paper" : "text-ink-2 hover:text-ink"}`}
             >
               {l.label}
             </button>
@@ -69,24 +74,24 @@ export function Samples() {
             <button
               key={x.prompt_id}
               onClick={() => setI(k)}
-              className={`num rounded-full border px-3 py-1 text-xs ${k === i ? "border-accent text-accent" : "border-line text-ink-2 hover:text-ink"}`}
+              className={`btn-fx num rounded-md border px-3 py-1 text-xs ${k === i ? "border-accent text-accent" : "border-line text-ink-2 hover:text-ink"}`}
             >
-              {fname(x.format)} · {x.prompt_id}
+              {fname(x.format)} <span className="text-muted">{x.prompt_id.split("-").pop()}</span>
             </button>
           ))}
         </div>
       </div>
-      <article className="grid gap-8 border-t border-line pt-6">
-        <div className="flex min-w-0 flex-col gap-4">
+      <article className="flex h-[34rem] flex-col rounded-sm border border-line bg-surface">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-6 sm:p-8">
           <header className="flex flex-col gap-2">
-            <h3 className="font-display text-2xl font-bold" lang={lang}>
+            <h3 className="font-serif text-xl font-bold leading-snug sm:text-2xl" lang={lang}>
               {s.title}
             </h3>
             <div className="flex flex-wrap gap-2">
               {s.genres.map((g) => (
                 <Pill key={g}>{lang === "ja" ? `${g} / ${gname(g)}` : gname(g)}</Pill>
               ))}
-              <Pill tone="accent">{lang === "ja" ? `${s.format} / ${fname(s.format)}` : fname(s.format)}</Pill>
+              <Pill tone="gold">{lang === "ja" ? `${s.format} / ${fname(s.format)}` : fname(s.format)}</Pill>
             </div>
           </header>
           {s.passage && (
@@ -97,8 +102,8 @@ export function Samples() {
               <p className="mt-2 whitespace-pre-line">{s.passage}</p>
             </details>
           )}
-          <div className={`grid gap-8 ${lang === "ja" && s.translation_en ? "xl:grid-cols-2" : ""}`}>
-            <div className="min-w-0 max-w-[70ch] whitespace-pre-line text-[0.97rem] leading-8 text-ink" lang={lang}>
+          <div className={`grid min-h-0 flex-1 gap-8 overflow-y-auto overscroll-contain thin-scroll border-t border-line pt-5 pr-2 ${lang === "ja" && s.translation_en ? "xl:grid-cols-2" : ""}`}>
+            <div className={`min-w-0 max-w-[68ch] whitespace-pre-line font-serif text-[1.02rem] leading-8 text-ink ${lang === "en" ? "dropcap" : ""}`} lang={lang}>
               {s.text}
             </div>
             {lang === "ja" && s.translation_en && (
@@ -128,7 +133,7 @@ function PlatformCard({ name, host, en, ja, rows, className = "" }: { name: stri
     <Card className={`flex flex-col gap-4 ${className}`}>
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h3 className="font-display text-xl font-bold">{name}</h3>
+          <h3 className="text-lg font-semibold tracking-tight">{name}</h3>
           <span className="num text-xs text-muted">{host}</span>
         </div>
         <p className="text-sm text-ink-2">
@@ -148,7 +153,7 @@ function PlatformCard({ name, host, en, ja, rows, className = "" }: { name: stri
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-2 hover:border-accent hover:text-accent"
+                  className="btn-fx rounded-md border border-line px-2.5 py-0.5 text-xs text-ink-2 hover:text-accent"
                 >
                   {label}
                 </a>
@@ -161,6 +166,58 @@ function PlatformCard({ name, host, en, ja, rows, className = "" }: { name: stri
   );
 }
 
+/** A code block with a small header: its label and a copy button. */
+function CodeBlock({ label, code }: { label: ReactNode; code: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copy = async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(code);
+      ok = true;
+    } catch {
+      // Clipboard API blocked (insecure context, permissions, older browsers): fall back to a hidden textarea.
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = code;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch {
+        ok = false;
+      }
+    }
+    setState(ok ? "copied" : "failed");
+    setTimeout(() => setState("idle"), ok ? 1600 : 4000);
+  };
+  const copied = state === "copied";
+  return (
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-sm border border-line bg-wash">
+      <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-3 py-1.5">
+        <span className="text-xs text-muted">{label}</span>
+        <button
+          type="button"
+          onClick={copy}
+          aria-label="Copy code"
+          className="btn-fx inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-0.5 text-xs text-ink-2 hover:text-accent"
+        >
+          <Icon name={copied ? "check" : "copy"} size={13} className={copied ? "text-accent" : ""} />
+          {copied ? <T en="Copied" ja="コピー済み" mix="en" /> : <T en="Copy" ja="コピー" mix="en" />}
+        </button>
+      </div>
+      {state === "failed" && (
+        <p role="alert" className="border-b border-line bg-gold-soft px-3 py-1.5 text-xs text-gold-ink">
+          <T en="Couldn't copy here. Select the text and copy it with Ctrl+C (⌘C on a Mac)." ja="コピーできませんでした。テキストを選択して Ctrl+C（Mac は ⌘C）でコピーしてください。" mix="en" />
+        </p>
+      )}
+      <pre className="num thin-scroll overflow-x-auto p-4 text-xs leading-relaxed text-ink-2">{code}</pre>
+    </div>
+  );
+}
+
 const BIBTEX = `@misc{kumar2026kitsunetales,
   title  = {Kitsune Tales: Fantasy Light-Novel Fine-Tunes
             of Gemma 4 E4B in Japanese and English},
@@ -169,16 +226,37 @@ const BIBTEX = `@misc{kumar2026kitsunetales,
   url    = {${L.github}}
 }`;
 
+const TRANSFORMERS = `from transformers import AutoModelForCausalLM, AutoTokenizer
+
+repo = "${L.models.en.merged.replace("https://huggingface.co/", "")}"
+tok = AutoTokenizer.from_pretrained(repo)
+model = AutoModelForCausalLM.from_pretrained(
+    repo, torch_dtype="bfloat16", device_map="auto")
+
+messages = [
+    {"role": "system", "content": SYSTEM_PROMPT},  # in the model card
+    {"role": "user", "content": "Genres: Slow Life, High Fantasy\\n"
+        "Title: A Kicked-Out Summoner Wants a Quiet Life in the Frontier\\n"
+        "Format: synopsis"},
+]
+ids = tok.apply_chat_template(messages, add_generation_prompt=True,
+                              return_tensors="pt").to(model.device)
+out = model.generate(ids, max_new_tokens=700, do_sample=True,
+                     temperature=0.8, top_p=0.95, repetition_penalty=1.05)
+print(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))`;
+
+const LLAMA_CPP = `llama-cli -m Kitsune-Tales-E4B-EN-Q4_K_M.gguf -st \\
+  --temp 0.8 --top-p 0.95 -n 700 -p \\
+'<|turn>system
+You write original, general-audience fantasy light novels ...<turn|>
+<|turn>user
+Genres: Magical Girl
+Title: Magical Girl Lumina Is Late Again Today
+Format: synopsis<turn|>
+<|turn>model
+'`;
+
 export function Resources() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(BIBTEX);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
   const platforms = [
     {
       name: "Hugging Face",
@@ -230,47 +308,9 @@ export function Resources() {
         />
       </p>
       <Sub n="6.1" title={<T en="Run it" ja="使い方" />} />
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-2">
-          <p className="text-sm text-muted">Transformers</p>
-          <pre className="num overflow-x-auto rounded-md bg-wash p-4 text-xs leading-relaxed text-ink-2">
-{`from transformers import AutoModelForCausalLM, AutoTokenizer
-
-repo = "${L.models.en.merged.replace("https://huggingface.co/", "")}"
-tok = AutoTokenizer.from_pretrained(repo)
-model = AutoModelForCausalLM.from_pretrained(
-    repo, torch_dtype="bfloat16", device_map="auto")
-
-messages = [
-    {"role": "system", "content": SYSTEM_PROMPT},  # in the model card
-    {"role": "user", "content": "Genres: Slow Life, High Fantasy\\n"
-        "Title: A Kicked-Out Summoner Wants a Quiet Life in the Frontier\\n"
-        "Format: synopsis"},
-]
-ids = tok.apply_chat_template(messages, add_generation_prompt=True,
-                              return_tensors="pt").to(model.device)
-out = model.generate(ids, max_new_tokens=700, do_sample=True,
-                     temperature=0.8, top_p=0.95, repetition_penalty=1.05)
-print(tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True))`}
-          </pre>
-        </div>
-        <div className="flex min-w-0 flex-col gap-2">
-          <p className="text-sm text-muted">
-            <T en="llama.cpp, 4-bit GGUF on CPU" ja="llama.cpp（4ビット GGUF、CPU）" mix="side" />
-          </p>
-          <pre className="num overflow-x-auto rounded-md bg-wash p-4 text-xs leading-relaxed text-ink-2">
-{`llama-cli -m Kitsune-Tales-E4B-EN-Q4_K_M.gguf -st \\
-  --temp 0.8 --top-p 0.95 -n 700 -p \\
-'<|turn>system
-You write original, general-audience fantasy light novels ...<turn|>
-<|turn>user
-Genres: Magical Girl
-Title: Magical Girl Lumina Is Late Again Today
-Format: synopsis<turn|>
-<|turn>model
-'`}
-          </pre>
-        </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <CodeBlock label="Python · Transformers" code={TRANSFORMERS} />
+        <CodeBlock label={<T en="Shell · llama.cpp, 4-bit GGUF on CPU" ja="シェル · llama.cpp（4ビット GGUF、CPU）" mix="en" />} code={LLAMA_CPP} />
       </div>
       <Sub n="6.2" title={<T en="Compute" ja="計算資源" />}>
         <T
@@ -278,6 +318,9 @@ Format: synopsis<turn|>
           ja={`全ジョブをクラウド GPU で実行しました（生成・学習・評価は H100、データ処理は CPU）。GPU ジョブの起動前ごとに、請求額とジョブ見積もりの1.25倍の合計を固定の上限と比較しています。総請求額：${usd(D.budget.total_billed)}。`}
         />
       </Sub>
+      <ChartFigure n={8} caption={<T en="Measured cost by phase from the per-job ledger." ja="ジョブ台帳から集計したフェーズ別の費用。" />}>
+        <ComputeChart />
+      </ChartFigure>
       <Sub n="6.3" title={<T en="Limitations" ja="限界" />} />
       <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
         {limits.map(([h, hj, d, dj]) => (
@@ -292,36 +335,17 @@ Format: synopsis<turn|>
         ))}
       </dl>
       <Sub n="6.4" title={<T en="Citation" ja="引用" />} />
-      <div className="flex flex-col gap-2">
-        <pre className="num overflow-x-auto rounded-md bg-wash p-4 text-xs leading-relaxed text-ink-2">{BIBTEX}</pre>
-        <button type="button" onClick={copy} className="self-start rounded-full border border-line px-3 py-1 text-xs text-ink-2 hover:border-accent hover:text-accent">
-          {copied ? <T en="Copied" ja="コピーしました" mix="en" /> : <T en="Copy BibTeX" ja="BibTeX をコピー" mix="en" />}
-        </button>
-      </div>
+      <CodeBlock label="BibTeX" code={BIBTEX} />
     </Section>
   );
 }
 
 export function Footer() {
-  const a = L.author;
   return (
-    <footer className="border-t border-line py-10 text-sm text-ink-2">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <span className="font-display text-lg font-bold text-ink">Kitsune Tales</span>
-            <span>
-              Ashish Kumar, <Ext href={a.github}>GitHub</Ext>, <Ext href={a.hf}>Hugging Face</Ext>
-            </span>
-          </div>
-        </div>
-        <p className="max-w-[60ch] text-xs text-muted">
-          <T
-            en="Every number and figure on this page is generated from the evaluation files in reports/ (python -m kitsune.site_export, python -m kitsune.figures)."
-            ja="本ページの数値と図はすべて reports/ の評価ファイルから生成しています（python -m kitsune.site_export、python -m kitsune.figures）。"
-          />
-        </p>
-      </div>
+    <footer className="border-t border-line">
+      <p className="mx-auto max-w-[82rem] border-x border-line px-5 py-8 text-sm text-ink-2 sm:px-8">
+        <span className="font-semibold text-ink">Kitsune Tales</span> · <Ext href={L.author.github}>Ashish Kumar</Ext> · Apache-2.0 · 2026
+      </p>
     </footer>
   );
 }
