@@ -344,7 +344,7 @@ export function Footer() {
   return (
     <footer className="border-t border-line">
       <p className="mx-auto max-w-[82rem] border-x border-line px-5 py-8 text-sm text-ink-2 sm:px-8">
-        <span className="font-semibold text-ink">Kitsune Tales</span> · <Ext href={L.author.github}>Ashish Kumar</Ext> · Apache-2.0 · 2026
+        <span className="font-semibold text-ink">Kitsune Tales</span> · <Ext href={L.author.github}>Ashish Kumar</Ext> · <Ext href={`${L.site_repo}/blob/main/LICENSE`}>Apache-2.0</Ext> · 2026
       </p>
     </footer>
   );

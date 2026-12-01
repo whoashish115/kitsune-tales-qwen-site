@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Site for Kitsune Tales: two fantasy light-novel fine-tunes of Gemma 4 E4B, in Japanese and English.",
+  "license": "Apache-2.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
