@@ -1,6 +1,7 @@
+import { ChartFigure, DataChart } from "./charts";
 import { D, int, usd } from "@/lib/data";
 import { T, TB } from "./i18n";
-import { Card, Ext, Figure, Pill, Section } from "./ui";
+import { Card, Ext, Pill, Section } from "./ui";
 import { TrainingPanels } from "./wandb";
 
 const L = D.project.links;
@@ -30,7 +31,7 @@ function ModelCards() {
           <Card key={m.slug}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="num font-semibold text-ink">{m.slug}</span>
-              <Pill tone="accent">{m.recipe}</Pill>
+              <Pill tone="gold">{m.recipe}</Pill>
             </div>
             <p className="mt-1 text-sm text-ink-2">
               <T en={m.en} ja={m.ja} mix="side" />
@@ -50,7 +51,7 @@ function ModelCards() {
         ))}
       </div>
       <table className="w-full self-start border-collapse text-sm">
-        <caption className="mb-2 text-left font-display text-lg font-bold">
+        <caption className="mb-2 text-left text-base font-semibold tracking-tight">
           <T en="Specification" ja="仕様" mix="side" />
         </caption>
         <tbody>
@@ -72,7 +73,7 @@ function Task() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
       <div className="flex min-w-0 flex-col gap-3">
-        <h3 className="font-display text-xl font-bold">
+        <h3 className="text-lg font-semibold tracking-tight">
           <T en="The task" ja="タスク" />
         </h3>
         <TB
@@ -95,20 +96,21 @@ function Task() {
         <ul className="flex flex-wrap gap-2">
           {(D.project.genres as { ja: string; en_prompt: string }[]).map((g) => (
             <li key={g.ja} className="rounded-md border border-line bg-surface px-2.5 py-1 text-xs text-ink-2">
-              {g.ja} <span className="text-muted">{g.en_prompt}</span>
+              <T en={g.en_prompt} ja={g.ja} mix="side" />
             </li>
           ))}
         </ul>
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        <pre className="num overflow-x-auto rounded-md bg-wash p-3 text-xs leading-relaxed text-ink-2">
-{`ジャンル: 魔王と勇者, スローライフ
-タイトル: 引退した魔王は湖畔で喫茶店を開く
-形式: あらすじ
-
-Genres: Slow Life, High Fantasy
+        <pre className="i18n-en num overflow-x-auto rounded-sm bg-wash p-3 text-xs leading-relaxed text-ink-2">
+{`Genres: Slow Life, High Fantasy
 Title: A Kicked-Out Summoner Wants a Quiet Life in the Frontier
 Format: continuation`}
+        </pre>
+        <pre className="i18n-ja mx-sub num overflow-x-auto rounded-sm bg-wash p-3 text-xs leading-relaxed text-ink-2" lang="ja">
+{`ジャンル: 魔王と勇者, スローライフ
+タイトル: 引退した魔王は湖畔で喫茶店を開く
+形式: あらすじ`}
         </pre>
       </div>
     </div>
@@ -139,20 +141,18 @@ export function ModelSection() {
       <ModelCards />
       <Task />
       <div className="flex flex-col gap-3">
-        <h3 className="font-display text-xl font-bold">
+        <h3 className="text-lg font-semibold tracking-tight">
           <T en="Pipeline" ja="パイプライン" />
         </h3>
-        <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="flex flex-col">
           {STAGES.map(([en, ja, den, dja], i) => (
-            <li key={en} className="flex gap-3 border-t border-line pt-3">
-              <span className="num text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
-              <span className="flex min-w-0 flex-col gap-1">
-                <span className="font-semibold text-ink">
-                  <T en={en} ja={ja} mix="side" />
-                </span>
-                <span className="text-sm text-ink-2">
-                  <T en={den} ja={dja} />
-                </span>
+            <li key={en} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 border-t border-line py-3 sm:grid-cols-[2.5rem_9rem_minmax(0,1fr)]">
+              <span className="num pt-0.5 text-sm font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-semibold text-ink">
+                <T en={en} ja={ja} mix="side" />
+              </span>
+              <span className="col-start-2 text-sm text-ink-2 sm:col-start-3">
+                <T en={den} ja={dja} />
               </span>
             </li>
           ))}
@@ -187,17 +187,12 @@ export function DataSection() {
         />
       }
     >
-      <Figure
-        n={1}
-        src="data_funnel"
-        alt="Data funnel for the Japanese and English datasets"
-        caption={
-          <T
+      <ChartFigure n={1} caption={<T
             en="Synthetic data funnel. Rule filters remove most rejected stories; the cross-model labels remove a further 1–2 % of generations. The last bar is the synthetic part of the train split (validation stories held out; refusal and redirect templates are added on top)."
             ja="合成データの採用過程。除外の大半はルールフィルタによるもので、相互ラベルがさらに生成の1〜2 % を除外します。最後の棒は学習分割の合成部分です（検証用は除外、拒否・書き換えのテンプレートはこの上に追加）。"
-          />
-        }
-      />
+          />}>
+        <DataChart />
+      </ChartFigure>
     </Section>
   );
 }
@@ -236,12 +231,12 @@ export function Training() {
         <T
           en={
             <>
-              Full logs: <Ext href={L.wandb}>W&amp;B project</Ext>. Ablation and DPO figures: <Ext href={`${L.github}/blob/main/REPORT.md`}>REPORT.md</Ext>.
+              Full logs: <Ext href={L.wandb}>W&amp;B project</Ext>. The ablation summary is Figure 7.
             </>
           }
           ja={
             <>
-              全ログ：<Ext href={L.wandb}>W&amp;B プロジェクト</Ext>。アブレーションと DPO の図：<Ext href={`${L.github}/blob/main/REPORT.md`}>REPORT.md</Ext>。
+              全ログ：<Ext href={L.wandb}>W&amp;B プロジェクト</Ext>。アブレーションのまとめは図7です。
             </>
           }
         />

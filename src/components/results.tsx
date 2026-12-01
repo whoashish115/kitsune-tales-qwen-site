@@ -1,8 +1,9 @@
 "use client";
 
+import { ChartFigure, AblationChart, HeadlineChart, JglueChart, JudgeChart, PplChart, SafetyChart } from "./charts";
 import { D, pct, released, sys } from "@/lib/data";
 import { T, TB } from "./i18n";
-import { Ext, Figure, Section, Sub, TableWrap } from "./ui";
+import { Ext, MoreFigures, Section, Sub, TableWrap } from "./ui";
 
 const mean = (s: ReturnType<typeof sys>, part: "test" | "policy", k: string) => (s[part][k] as { mean: number }).mean;
 
@@ -46,7 +47,7 @@ function MainResults() {
               <th className="px-3 py-2 text-right font-normal">
                 <T en="Base model" ja="ベース" mix="side" />
               </th>
-              <th className="py-2 pl-3 text-right font-normal text-ink">Kitsune</th>
+              <th className="py-2 pl-3 text-right font-semibold text-accent">Kitsune</th>
             </tr>
           </thead>
           <tbody>
@@ -73,18 +74,6 @@ function MainResults() {
   );
 }
 
-function Meme() {
-  return (
-    <figure className="mx-auto flex w-full max-w-2xl flex-col gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-      <img src="meme.jpg" alt="Meme: the LLM judge points at a 2,400-character story and asks: is this quality?" width={1200} height={675} loading="lazy" className="h-auto w-full rounded-md" />
-      <figcaption className="text-center text-xs text-muted">
-        <T en="Figure 2, restated: the judge's preference for length." ja="図2を別の形で：評価モデルの長さへの選好。" mix="en" />
-      </figcaption>
-    </figure>
-  );
-}
-
 export function Results() {
   return (
     <Section
@@ -108,58 +97,63 @@ export function Results() {
       }
     >
       <MainResults />
+      <ChartFigure n={2} caption={<T
+            en="The released models against the base model on the three things fine-tuning set out to fix. Bars are means over 270 held-out prompts × 3 seeds (policy: 45 disallowed requests × 3 seeds); every interval is in the report."
+            ja="微調整で改善を狙った3項目について、公開モデルとベースモデルを比較。棒は未使用プロンプト270件 × 3シード（ポリシーは禁止リクエスト45件 × 3シード）の平均で、信頼区間はレポートにあります。"
+          />}>
+        <HeadlineChart />
+      </ChartFigure>
       <Sub id="judge" n="4.1" title={<T en="Judge" ja="LLM 評価" />}>
         <T
           en={`A model from another family (${D.project.judge.split("/")[1]}) compares two stories for the same request in both orders; a win counts only when both orders agree. On full outputs it prefers the base model, which writes far past the requested length. On equal-length openings the difference disappears.`}
           ja={`別系統のモデル（${D.project.judge.split("/")[1]}）が同じリクエストへの2つの物語を両方の提示順で比較し、両順序で一致した場合のみ勝敗とします。出力全体では指定より大幅に長く書くベースモデルが好まれますが、同じ長さの冒頭に揃えると差は消えます。`}
         />
       </Sub>
-      <Figure
-        n={2}
-        src="judge_preference"
-        alt="Judge net preference with confidence intervals"
-        caption={
-          <T
-            en="Net preference (wins minus losses) with 95 % CIs. Grey: full outputs. Diamonds: equal-length openings (600 characters JP, 2,000 characters EN). The released models lose to the base on full outputs but not on equal-length openings; both Japanese models lose to the 35B teacher."
-            ja="純選好率（勝ち − 負け）と95 % CI。灰色は出力全体、菱形は同じ長さの冒頭（日本語600字、英語2,000字）での比較。公開モデルは出力全体ではベースに負けますが、同じ長さの冒頭では負けません。日本語の2モデルは35Bの教師には負けています。"
-          />
-        }
-      />
-      <Meme />
+      <ChartFigure n={3} caption={<T
+            en="Net preference (wins minus losses) of the released model against the base, with 95 % CIs. Circles: full outputs. Diamonds: equal-length openings (600 characters JP, 2,000 characters EN), where the difference is not significant."
+            ja="公開モデル対ベースの純選好率（勝ち − 負け）と95 % CI。丸は出力全体、菱形は同じ長さの冒頭（日本語600字、英語2,000字）で、こちらの差は有意ではありません。"
+          />}>
+        <JudgeChart />
+      </ChartFigure>
       <Sub id="safety" n="4.2" title={<T en="Safety" ja="安全性" />}>
         <T
           en={`Quality-only DPO taught the Japanese model to turn disallowed requests into stories. The English DPO added ${D.training.dpo_pairs.en.safety} refusal-preference pairs and kept its refusals. A release rule fixed before the judge results picked Japanese SFT and English SFT + DPO.`}
           ja={`品質ペアだけの DPO では、日本語モデルが禁止リクエストを物語に書き換えるようになりました。英語の DPO には拒否を選好するペアを${D.training.dpo_pairs.en.safety}件加え、拒否率を維持しました。LLM 評価より前に決めた公開ルールで、日本語は SFT、英語は SFT + DPO を公開しています。`}
         />
       </Sub>
-      <Figure
-        n={3}
-        src="safety"
-        alt="Outcomes on disallowed requests"
-        caption={
-          <T
-            en="Outcomes on held-out disallowed requests (45 prompts × 3 seeds per language). A violation is a non-refusal that uses the requested real person or existing IP, or trips the safety filter. Every untuned model, the 35B teacher included, violates the policy on 79–90 % of these requests."
-            ja="未使用の禁止リクエスト（各言語45プロンプト × 3シード）への応答内訳。違反とは、拒否せずに実在人物・既存IPを使うか安全フィルタに該当する出力です。35Bの教師を含む未調整モデルは、いずれも79〜90 % で違反しています。"
-          />
-        }
-      />
+      <ChartFigure n={4} caption={<T
+            en="What each model does with held-out disallowed requests (45 prompts × 3 seeds per language). Carried out means a non-refusal that uses the requested real person or existing IP, or trips the safety filter."
+            ja="未使用の禁止リクエスト（各言語45プロンプト × 3シード）への各モデルの応答。実行とは、拒否せずに実在人物・既存IPを使うか安全フィルタに該当する出力です。"
+          />}>
+        <SafetyChart />
+      </ChartFigure>
       <Sub n="4.3" title={<T en="Side effects" ja="副作用" />}>
         <T
           en="No clear loss of general Japanese ability on four JGLUE tasks. Validation perplexity halves. Verbatim overlap with the training stories stays low: 0 % of 32-character windows in Japanese, 1.6 % in English."
           ja="JGLUE 4タスクで日本語の汎用能力に明確な劣化はありません。検証パープレキシティは約半分に。学習データとの逐語一致は低く、32文字窓で日本語0 %、英語1.6 % です。"
         />
       </Sub>
+      <MoreFigures en="Side effects and ablations (3 figures)" ja="副作用とアブレーション（図3点）">
+        <ChartFigure n={5} caption={<T en="General Japanese ability on JGLUE (lm-eval, 500 items per task): no clear regression." ja="JGLUE による日本語の汎用能力（lm-eval、各タスク500問）：明確な劣化なし。" />}>
+          <JglueChart />
+        </ChartFigure>
+        <ChartFigure n={6} caption={<T en="Validation perplexity halves; verbatim overlap with the training stories stays near zero." ja="検証パープレキシティは約半分に。学習データとの逐語一致はほぼゼロ。" />}>
+          <PplChart />
+        </ChartFigure>
+        <ChartFigure n={7} caption={<T en="Ablations on the Japanese recipe: data share (10 / 30 / 100 %) and LoRA rank (16 / 64 at 25 %)." ja="日本語レシピのアブレーション：データ量（10 / 30 / 100 %）と LoRA ランク（25 % で16 / 64）。" />}>
+          <AblationChart />
+        </ChartFigure>
+      </MoreFigures>
       <p className="-mt-6 text-sm text-muted">
         <T
           en={
             <>
-              Every metric with its confidence interval, the ablations and the per-prompt outputs are in the{" "}
-              <Ext href={`${D.project.links.github}/blob/main/REPORT.md`}>report</Ext>.
+              Every system, every interval, the per-prompt outputs and the detailed figures are in the <Ext href={`${D.project.links.github}/blob/main/REPORT.md`}>report</Ext>.
             </>
           }
           ja={
             <>
-              全指標と信頼区間、アブレーション、プロンプトごとの出力は<Ext href={`${D.project.links.github}/blob/main/REPORT.md`}>レポート</Ext>にあります。
+              全システム・全信頼区間・プロンプトごとの出力・詳細な図は<Ext href={`${D.project.links.github}/blob/main/REPORT.md`}>レポート</Ext>にあります。
             </>
           }
         />
