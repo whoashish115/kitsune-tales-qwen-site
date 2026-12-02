@@ -4,7 +4,7 @@ import { ChartFigure, ComputeChart } from "./charts";
 import { type ReactNode, useEffect, useState } from "react";
 import { D, type Lang, LANGS, usd } from "@/lib/data";
 import { T, TB } from "./i18n";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { Card, Ext, Pill, Section, Sub } from "./ui";
 
 const L = D.project.links;
@@ -128,12 +128,15 @@ export function Samples() {
 type Row = { en: string; ja: string; links: [string, string][] };
 
 /** One card per platform; each row is a label followed by compact link chips. */
-function PlatformCard({ name, host, en, ja, rows, className = "" }: { name: string; host: string; en: string; ja: string; rows: Row[]; className?: string }) {
+function PlatformCard({ name, icon, host, en, ja, rows, className = "" }: { name: string; icon: IconName; host: string; en: string; ja: string; rows: Row[]; className?: string }) {
   return (
     <Card className={`flex flex-col gap-4 ${className}`}>
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h3 className="text-lg font-semibold tracking-tight">{name}</h3>
+          <h3 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <Icon name={icon} size={18} className="text-accent" />
+            {name}
+          </h3>
           <span className="num text-xs text-muted">{host}</span>
         </div>
         <p className="text-sm text-ink-2">
@@ -260,6 +263,7 @@ export function Resources() {
   const platforms = [
     {
       name: "Hugging Face",
+      icon: "hf" as IconName,
       host: "hf.co/whoashish115",
       en: "Weights, GGUF files, adapters, datasets and the demo.",
       ja: "重み・GGUF・アダプタ・データセット・デモ。",
@@ -271,6 +275,7 @@ export function Resources() {
     },
     {
       name: "GitHub",
+      icon: "github" as IconName,
       host: "github.com/whoashish115",
       en: "Pipeline, training, evaluation, the report and this site.",
       ja: "パイプライン・学習・評価・レポート・本サイト。",
@@ -282,6 +287,7 @@ export function Resources() {
     },
     {
       name: "Weights & Biases",
+      icon: "wandb" as IconName,
       host: "wandb.ai/whoashish115-base",
       en: "Trainer logs and system metrics for every run.",
       ja: "全実行の学習ログとシステム指標。",
