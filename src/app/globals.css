@@ -2,16 +2,16 @@
 
 /* Kitsune Tales. Quiet green-grey surfaces and ink; a dark emerald header band and footer with a fine dotted dither;
    one emerald accent for links and focus; gold used sparingly (the primary button, badges, small marks). Chart series
-   colors (--s1..--s6, --q1..--q3) are the categorical set of kitsune.figures, so the curves match the static figures. */
+   colors (--s1..--s6, --q1..--q3) are green and gold shades only, matching kitsune.figures. */
 :root {
   color-scheme: light;
-  --paper: #f6faf8; /* page plane, green-tinted white */
+  --paper: #fafafa; /* page plane, neutral */
   --surface: #ffffff; /* raised panels */
-  --wash: #ebf4f0; /* code blocks, quiet fills */
-  --ink: #0c1f1a;
-  --ink-2: #2e4841;
-  --muted: #577069;
-  --line: #d6e5df;
+  --wash: #f4f4f5; /* code blocks, quiet fills */
+  --ink: #18181b;
+  --ink-2: #3f3f46;
+  --muted: #71717a;
+  --line: #e4e4e7;
   --accent: #0b7a62; /* emerald: links, focus, primary button */
   --accent-soft: #e1f2eb;
   --gold: #e8b10b; /* fills and marks only, never text on light */
@@ -21,15 +21,15 @@
   --bad: #b7791f; /* dark gold: carried out */
   --s1: #109e70; /* released Kitsune model */
   --s2: #d99400; /* base model */
-  --s3: #2a78d6; /* other Kitsune variant */
-  --s4: #e0709c; /* Qwen3.5-4B, r = 16 ablation */
-  --s5: #6250d6; /* Qwen3.5-9B, r = 64 ablation */
-  --s6: #eb6834; /* teacher */
+  --s3: #6abf9b; /* other Kitsune variant: light green */
+  --s4: #e9bf4d; /* light gold */
+  --s5: #8a5a00; /* dark gold */
+  --s6: #0b5e45; /* dark green */
   --q1: #6abf9b; /* sequential: data-scaling runs */
   --q2: #23926a;
   --q3: #0b5e45;
   /* The header band, the hero and the footer are dark in both themes. */
-  --nav-bg: #e2ebe6;
+  --nav-bg: #f4f4f5;
   --night: #05140f;
   --night-2: #0a211a;
   --night-ink: #eaf5f0;
@@ -40,13 +40,13 @@
   --dot-b: #f2c94c;
 }
 :root[data-theme="dark"] {
-  --paper: #06120f;
-  --surface: #0b1c18;
-  --wash: #122822;
-  --ink: #e7f3ee;
-  --ink-2: #b6cec6;
-  --muted: #809b93;
-  --line: #1b332c;
+  --paper: #09090b;
+  --surface: #18181b;
+  --wash: #27272a;
+  --ink: #fafafa;
+  --ink-2: #d4d4d8;
+  --muted: #a1a1aa;
+  --line: #27272a;
   --accent: #3dd6a8;
   --accent-soft: #10291f;
   --gold: #f2c94c;
@@ -56,14 +56,14 @@
   --bad: #e0a90a;
   --s1: #199e70;
   --s2: #c98500;
-  --s3: #3987e5;
-  --s4: #d55181;
-  --s5: #9085e9;
-  --s6: #d95926;
+  --s3: #8fdcbc;
+  --s4: #f2d27a;
+  --s5: #b07a12;
+  --s6: #2fa57a;
   --q1: #1d5c47;
   --q2: #2fa57a;
   --q3: #8fdcbc;
-  --nav-bg: #0b1c18;
+  --nav-bg: #18181b;
   --night: #030d0a;
   --night-2: #08190f;
   --night-line: #15302a;
@@ -207,15 +207,11 @@ svg text.i18n-ja {
 /* Dark gradient planes: the hero's night sky and the bands after it. */
 .bg-hero-sky {
   background:
-    radial-gradient(38% 48% at 86% 16%, rgba(242, 201, 76, 0.3), transparent 70%),
-    radial-gradient(50% 60% at 74% 62%, rgba(16, 158, 112, 0.1), transparent 75%),
-    linear-gradient(170deg, #f7f6f0 0%, #f2f4ef 50%, #f3eee1 100%);
+    linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
 }
 :root[data-theme="dark"] .bg-hero-sky {
   background:
-    radial-gradient(38% 48% at 86% 16%, rgba(242, 201, 76, 0.14), transparent 70%),
-    radial-gradient(50% 60% at 74% 62%, rgba(31, 132, 101, 0.3), transparent 75%),
-    linear-gradient(170deg, #0a1a15 0%, #0b1f19 50%, #08150f 100%);
+    linear-gradient(180deg, #0c0c0e 0%, #09090b 100%);
 }
 .bg-night-band {
   background:
@@ -311,7 +307,22 @@ svg text.i18n-ja {
   overflow: hidden;
   transition:
     border-color 0.3s ease,
-    color 0.3s ease;
+    color 0.3s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* Jelly: a small springy lift on hover and a squish on press (menu rows only tint, they do not move). */
+.btn-fx:hover {
+  transform: scale(1.04);
+}
+.btn-fx:active {
+  transform: scale(0.95, 0.92);
+  transition-duration: 0.12s;
+}
+[role="option"].btn-fx:hover,
+[role="option"].btn-fx:active,
+summary.btn-fx:hover,
+summary.btn-fx:active {
+  transform: none;
 }
 .btn-fx::before {
   content: "";
@@ -336,19 +347,26 @@ svg text.i18n-ja {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
-/* Menus fade and drift in. */
+/* Menus open with a jelly bounce from their top corner. */
 @keyframes menu-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-6px) scale(0.9, 0.85);
   }
-  to {
+  55% {
     opacity: 1;
+    transform: translateY(1px) scale(1.03, 1.05);
+  }
+  80% {
+    transform: scale(0.99, 0.98);
+  }
+  100% {
     transform: none;
   }
 }
 .menu-fade {
-  animation: menu-in 0.18s ease-out;
+  transform-origin: top right;
+  animation: menu-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Charts: no focus box after a mouse click; keyboard focus keeps the emerald ring. */

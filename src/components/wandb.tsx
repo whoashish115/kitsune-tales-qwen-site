@@ -11,19 +11,21 @@ type Series = { step: number[]; epoch: number[]; [k: string]: number[] };
 const CURVES = D.curves as Record<string, { train: Series; eval: Series }>;
 
 type Run = { id: string; en: string; ja: string; color: string; dash?: string };
+/* Green and gold shades only; line style tells the run families apart: solid = main runs, dashed = data ablations,
+   dotted = rank ablations, grey = pilot. */
 const RUNS: Record<"sft" | "dpo", Run[]> = {
   sft: [
     { id: "sft-main", en: "sft-main (JP, released)", ja: "sft-main（日本語・公開）", color: "var(--q3)" },
-    { id: "sft-en-main", en: "sft-en-main (EN)", ja: "sft-en-main（英語）", color: "var(--s3)" },
-    { id: "abl-data30", en: "abl-data30", ja: "abl-data30", color: "var(--q2)" },
-    { id: "abl-data10", en: "abl-data10", ja: "abl-data10", color: "var(--q1)" },
-    { id: "abl-r16", en: "abl-r16", ja: "abl-r16", color: "var(--s4)", dash: "5 3" },
-    { id: "abl-r64", en: "abl-r64", ja: "abl-r64", color: "var(--s5)", dash: "5 3" },
-    { id: "sft-pilot", en: "sft-pilot", ja: "sft-pilot", color: "var(--muted)", dash: "2 3" },
+    { id: "sft-en-main", en: "sft-en-main (EN)", ja: "sft-en-main（英語）", color: "var(--s2)" },
+    { id: "abl-data30", en: "abl-data30", ja: "abl-data30", color: "var(--q2)", dash: "6 3" },
+    { id: "abl-data10", en: "abl-data10", ja: "abl-data10", color: "var(--q1)", dash: "6 3" },
+    { id: "abl-r16", en: "abl-r16", ja: "abl-r16", color: "var(--s5)", dash: "2 3" },
+    { id: "abl-r64", en: "abl-r64", ja: "abl-r64", color: "var(--s4)", dash: "2 3" },
+    { id: "sft-pilot", en: "sft-pilot", ja: "sft-pilot", color: "var(--muted)", dash: "1 3" },
   ],
   dpo: [
     { id: "dpo-en-main", en: "dpo-en-main (EN, released)", ja: "dpo-en-main（英語・公開）", color: "var(--s1)" },
-    { id: "dpo-main-v2", en: "dpo-main-v2 (JP, experiment)", ja: "dpo-main-v2（日本語・実験）", color: "var(--s3)" },
+    { id: "dpo-main-v2", en: "dpo-main-v2 (JP, experiment)", ja: "dpo-main-v2（日本語・実験）", color: "var(--s2)" },
   ],
 };
 
