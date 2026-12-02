@@ -2,13 +2,13 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-/* Three reading modes: English (the default), Japanese, or "mix": English with the Japanese set beside or beneath it.
+/* Three reading modes: "mix" (the default: English with the Japanese set beside or beneath it), English, or Japanese.
    Every text exists in both languages in the static HTML and CSS picks what is visible (globals.css), so the page is
    complete without JavaScript. `mix` controls how a pair is set in mix mode:
      sub   the Japanese goes on its own line under the English (headings, captions, labels)
      side  the Japanese follows inline in a muted tone (short labels)
      en    English only (long running text where both would crowd the page)
-     ja    Japanese only (navigation) */
+     ja    Japanese only */
 
 type Mix = "sub" | "side" | "en" | "ja";
 
@@ -46,7 +46,7 @@ const OPTIONS: [SiteLang, string, string][] = [
 ];
 
 export function LangMenu() {
-  const [lang, setLang] = useState<SiteLang>("en");
+  const [lang, setLang] = useState<SiteLang>("mix");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -83,7 +83,7 @@ export function LangMenu() {
         {current[2]}
       </button>
       {open && (
-        <ul role="listbox" aria-label="Language" className="menu-fade absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-sm border border-line bg-surface py-1 text-sm shadow-lg">
+        <ul role="listbox" aria-label="Language" className="menu-fade absolute right-0 top-full z-50 mt-[15px] w-40 overflow-hidden rounded-sm border border-line bg-surface py-1 text-sm">
           {OPTIONS.map(([id, name]) => (
             <li key={id}>
               <button

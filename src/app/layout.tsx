@@ -58,12 +58,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 // Applies stored theme and language choices before paint. The theme is light unless the reader picked dark (the OS
-// setting is not consulted); the language defaults to English.
-const bootScript = `try{var r=document.documentElement;r.setAttribute("data-theme",localStorage.getItem("kitsune-theme")==="dark"?"dark":"light");var l=localStorage.getItem("kitsune-lang");if(l!=="mix"&&l!=="ja")l="en";r.setAttribute("data-lang",l);if(l==="ja")r.setAttribute("lang","ja")}catch(e){document.documentElement.setAttribute("data-theme","light");document.documentElement.setAttribute("data-lang","en")}`;
+// setting is not consulted); the language defaults to mix (English with Japanese).
+const bootScript = `try{var r=document.documentElement;r.setAttribute("data-theme",localStorage.getItem("kitsune-theme")==="dark"?"dark":"light");var l=localStorage.getItem("kitsune-lang");if(l!=="en"&&l!=="ja")l="mix";r.setAttribute("data-lang",l);if(l==="ja")r.setAttribute("lang","ja")}catch(e){document.documentElement.setAttribute("data-theme","light");document.documentElement.setAttribute("data-lang","mix")}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-lang="en" data-theme="light" className={`${inter.variable} ${mincho.variable} ${gothic.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-lang="mix" data-theme="light" className={`${inter.variable} ${mincho.variable} ${gothic.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>

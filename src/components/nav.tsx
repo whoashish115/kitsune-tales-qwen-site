@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { D } from "@/lib/data";
 import { LangMenu, T } from "./i18n";
+import { Icon } from "./icons";
 
 export const SECTIONS = [
   ["model", "Model", "モデル"],
@@ -110,30 +111,40 @@ export function Nav() {
                   href={`#${id}`}
                   className={`btn-fx rounded-md px-3 py-1.5 transition-colors ${active === id ? "bg-accent-soft text-accent" : "text-ink-2 hover:text-ink"}`}
                 >
-                  <T en={en} ja={ja} mix="ja" />
+                  <T en={en} ja={ja} mix="side" />
                 </a>
               </li>
             ))}
             <li>
               <a href="/slides/" className="btn-fx rounded-md px-3 py-1.5 text-ink-2 transition-colors hover:text-ink">
-                <T en="Slides" ja="スライド" mix="ja" />
+                <T en="Slides" ja="スライド" mix="side" />
               </a>
             </li>
           </ul>
         </nav>
         <div
           aria-hidden={!pastHero}
-          className={`hidden items-center gap-4 text-sm text-ink-2 transition-opacity duration-300 lg:flex ${pastHero ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          className={`hidden items-center gap-1 text-ink-2 ${pastHero ? "lg:flex" : ""}`}
         >
-          <a href={L.github} target="_blank" rel="noreferrer" className="hover:text-accent">
-            GitHub
-          </a>
-          <a href={L.collection} target="_blank" rel="noreferrer" className="hover:text-accent">
-            Hugging Face
-          </a>
-          <a href={L.wandb} target="_blank" rel="noreferrer" className="hover:text-accent">
-            W&amp;B
-          </a>
+          {(
+            [
+              ["github", "GitHub", L.github],
+              ["hf", "Hugging Face", L.collection],
+              ["wandb", "W&B", L.wandb],
+            ] as const
+          ).map(([icon, label, href]) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={label}
+              title={label}
+              className="btn-fx grid h-9 w-9 place-items-center rounded-md hover:text-accent"
+            >
+              <Icon name={icon} size={18} />
+            </a>
+          ))}
         </div>
         <LangMenu />
         <ThemeToggle />

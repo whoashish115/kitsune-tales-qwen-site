@@ -84,8 +84,10 @@ export function Hero() {
             <div aria-hidden className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--gold)_22%,transparent),color-mix(in_srgb,var(--accent)_10%,transparent)_55%,transparent)]" />
             {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
             <img src="logo.png" alt="Kitsune Tales logo: an emerald fox" width={512} height={512} className="relative w-56 drop-shadow-[0_18px_30px_rgba(11,122,98,0.22)] sm:w-72" />
-            <div aria-hidden lang="ja" className="tategaki relative hidden font-serif text-5xl font-bold leading-relaxed text-ink/80 sm:block">
-              狐火の<span className="text-accent">物語</span>
+            <div aria-hidden lang="ja" className="i18n-ja relative">
+              <div className="tategaki hidden font-serif text-5xl font-bold leading-relaxed text-ink/80 sm:block">
+                狐火の<span className="text-accent">物語</span>
+              </div>
             </div>
           </div>
         </div>
