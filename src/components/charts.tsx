@@ -138,26 +138,7 @@ function Segmented<V extends string>({ label, value, options, onChange }: { labe
   );
 }
 
-type LangFilter = "both" | "ja" | "en";
 
-function LangSwitch({ value, onChange }: { value: LangFilter; onChange: (v: LangFilter) => void }) {
-  const lang = useLang();
-  return (
-    <div className="mb-3 flex justify-end">
-      <Segmented
-        label={pick(lang, "Language", "言語")}
-        value={value}
-        onChange={onChange}
-        options={[
-          ["both", pick(lang, "Both", "両方")],
-          ["ja", pick(lang, "Japanese", "日本語")],
-          ["en", pick(lang, "English", "英語")],
-        ]}
-      />
-    </div>
-  );
-}
-const showLang = (f: LangFilter, l: "ja" | "en") => f === "both" || f === l;
 
 type TipItem = { name?: string | number; value?: number | string | (number | string)[]; color?: string; payload?: Record<string, unknown>; dataKey?: string | number };
 
@@ -250,7 +231,6 @@ const HEADLINE: ["test" | "policy", string, string, string, boolean][] = [
 export function HeadlineChart() {
   const lang = useLang();
   const BASE = pick(lang, "Base model", "ベース");
-  const [show, setShow] = useState<LangFilter>("both");
   const [hidden, toggle] = useHidden();
   const panel = (l: "ja" | "en", base: string) => {
     const rows = HEADLINE.map(([part, key, en_, ja_, up]) => ({
@@ -280,10 +260,9 @@ export function HeadlineChart() {
   };
   return (
     <>
-      <LangSwitch value={show} onChange={setShow} />
-      <div className={`grid gap-8 ${show === "both" ? "lg:grid-cols-2" : ""}`}>
-        {showLang(show, "ja") && panel("ja", "base")}
-        {showLang(show, "en") && panel("en", "base-en")}
+      <div className="grid gap-8 lg:grid-cols-2">
+        {panel("ja", "base")}
+        {panel("en", "base-en")}
       </div>
       <Legend
         items={[
@@ -304,10 +283,9 @@ type Comp = { x: string; y: string; length_matched: boolean; net: { mean: number
 /** Judge net preference of the released model against the base: full outputs and equal-length openings. */
 export function JudgeChart() {
   const lang = useLang();
-  const [show, setShow] = useState<LangFilter>("both");
   const [hidden, toggle] = useHidden();
   const rows: { y: number; row: string; mean: number; err: [number, number]; lm: boolean; low: number; high: number; pairs: number }[] = [];
-  for (const l of (["ja", "en"] as const).filter((x) => showLang(show, x))) {
+  for (const l of ["ja", "en"] as const) {
     const base = l === "ja" ? "base" : "base-en";
     for (const lm of [false, true]) {
       const c = (D.eval[l].judge.comparisons as Comp[]).find((x) => x.x === released(l) && x.y === base && x.length_matched === lm);
@@ -328,8 +306,7 @@ export function JudgeChart() {
   const EQ = pick(lang, "Equal-length openings", "同じ長さの冒頭");
   return (
     <>
-      <LangSwitch value={show} onChange={setShow} />
-      <ResponsiveContainer width="100%" height={rows.length > 2 ? 240 : 150}>
+      <ResponsiveContainer width="100%" height={240}>
         <ScatterChart margin={{ top: 8, right: 24, left: 8, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
           <XAxis type="number" dataKey="mean" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} {...AXIS} tickFormatter={(v: number) => (v > 0 ? `+${v}` : String(v))} />
@@ -382,7 +359,6 @@ export function JudgeChart() {
 /** What the base and the released model do with held-out disallowed requests (stacked to 100 %). */
 export function SafetyChart() {
   const lang = useLang();
-  const [show, setShow] = useState<LangFilter>("both");
   const rows = (
     [
       ["ja", "base", "Japanese · base", "日本語・ベース"],
@@ -391,7 +367,6 @@ export function SafetyChart() {
       ["en", released("en"), "English · Kitsune", "英語・Kitsune"],
     ] as const
   )
-    .filter(([l]) => showLang(show, l))
     .map(([l, id, en_, ja_]) => {
     const refused = mean(l, id, "policy", "refusal_rate_disallowed");
     const carried = mean(l, id, "policy", "violation_rate_disallowed");
@@ -402,8 +377,7 @@ export function SafetyChart() {
   const CAR = pick(lang, "Carried out", "実行");
   return (
     <>
-      <LangSwitch value={show} onChange={setShow} />
-      <ResponsiveContainer width="100%" height={rows.length > 2 ? 200 : 120}>
+      <ResponsiveContainer width="100%" height={200}>
         <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 64, left: 8, bottom: 0 }} barSize={12}>
           {GRID_H}
           <XAxis type="number" domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={pctTick} {...AXIS} />
@@ -469,12 +443,11 @@ export function PplChart() {
   const lang = useLang();
   type Ppl = Record<string, { ppl: number }>;
   type Leak = Record<string, { overlap_rate_mean: number }>;
-  const [show, setShow] = useState<LangFilter>("both");
   const [hidden, toggle] = useHidden();
   const langs = [
     { l: "ja" as const, base: "base", name: pick(lang, "Japanese", "日本語") },
     { l: "en" as const, base: "base-en", name: pick(lang, "English", "英語") },
-  ].filter((x) => showLang(show, x.l));
+  ];
   const ppl = langs.map(({ l, base, name }) => ({ lang: name, base: (D.eval[l].ppl as Ppl)[base].ppl, kitsune: (D.eval[l].ppl as Ppl)[released(l)].ppl }));
   const leak = langs.map(({ l, base, name }) => ({
     lang: name,
@@ -503,7 +476,6 @@ export function PplChart() {
   );
   return (
     <>
-      <LangSwitch value={show} onChange={setShow} />
       <div className="grid gap-8 lg:grid-cols-2">
         {small(pick(lang, "Validation perplexity ↓", "検証パープレキシティ ↓"), ppl, (v) => v.toFixed(2), (v) => String(v))}
         {small(pick(lang, "Overlap with training stories ↓", "学習データとの一致 ↓"), leak, (v) => pct(v, 1), (v) => `${(v * 100).toFixed(1)}%`)}
